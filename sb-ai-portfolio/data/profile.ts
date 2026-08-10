@@ -168,18 +168,20 @@ export const PROFILE = {
       subtitle: "Chat & recommendations for research papers",
       description:
         "Multi-agent framework — Document Parser, Summarizer, Segmentation, Recommendation and Chat agents — over research papers, running on free-tier Groq Llama, Gemini and Qwen with local sentence-transformer embeddings.",
-      tech: ["Multi-Agent", "Groq", "Gemini", "Embeddings"],
+      tech: ["Multi-Agent", "RAG", "Groq", "Gemini", "Ollama"],
       accent: "#22d3ee",
       metric: "5 agents",
+      links: [{ label: "Live demo", url: "https://reclyticsai.streamlit.app/" }],
     },
     {
       title: "PyTestIQ",
-      subtitle: "AI-generated test suites with max coverage",
+      subtitle: "Agentic AI pytest generator",
       description:
-        "Generates comprehensive pytest suites via Groq LLMs: full branch coverage, 30+ edge-case patterns, boundary values, exception paths and parametrized inputs — from raw Python source.",
-      tech: ["Groq", "Llama", "pytest", "Python"],
+        "Agentic AI tool that auto-generates pytest suites, coverage reports and code-relationship graphs from GitHub/GitLab repos or ZIP files, integrating multiple LLMs (Ollama, Groq, Hugging Face + paid APIs) for flexible, scalable test generation.",
+      tech: ["Agentic AI", "Groq", "Ollama", "pytest"],
       accent: "#fbbf24",
       metric: "branch coverage",
+      links: [{ label: "Live demo", url: "https://pytestiq.streamlit.app/" }],
     },
     {
       title: "LTF Risk AI — Credit Risk Suite",
@@ -266,20 +268,30 @@ export const PROFILE = {
       name: "Engineering & Platforms",
       skills: [
         ["Python", 95],
-        ["SQL · BigQuery", 88],
+        ["SQL · BigQuery · Snowflake", 88],
         ["PySpark · Databricks", 85],
-        ["Streamlit", 92],
-        ["Docker", 80],
+        ["LangChain · LangGraph", 85],
+        ["Streamlit · Docker", 88],
+        ["AWS · Azure · GCP", 82],
+      ] as [string, number][],
+    },
+    {
+      name: "Tools & Collaboration",
+      skills: [
+        ["Git · GitHub · GitLab · Bitbucket", 90],
+        ["JIRA · Smartsheet", 86],
+        ["SSIS · ETL Pipelines", 84],
         ["Power BI · Tableau · Spotfire", 86],
       ] as [string, number][],
     },
   ],
 
   cloudSkills: [
-    "Python", "SQL", "BigQuery", "PySpark", "Databricks", "Azure", "GPT-4",
-    "Gemini", "Groq", "Claude", "Streamlit", "Docker", "PuLP", "NLP", "ML",
-    "Statistics", "Simulation", "Power BI", "Tableau", "Selenium", "Pandas",
-    "R", "RAG", "Agents", "CrewAI", "FAISS",
+    "Python", "SQL", "BigQuery", "Snowflake", "PySpark", "Databricks",
+    "LangChain", "LangGraph", "GPT-4", "Claude", "Gemini", "Deepseek",
+    "Groq", "RAG", "CrewAI", "FAISS", "AWS", "Azure", "GCP", "Streamlit",
+    "Docker", "PuLP", "NLP", "ML", "Statistics", "Power BI", "Spotfire",
+    "SSIS", "Git", "GitLab", "JIRA", "Smartsheet", "Pandas", "R",
   ],
 
   beliefs: [

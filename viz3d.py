@@ -21,131 +21,227 @@ def _hex(v: int) -> str:
 
 
 # =============================================================================
-# HERO — editorial split: portrait left, serif statement right
+# HERO — split: circular animated portrait (left) + name & description (right)
 # =============================================================================
 def hero_html(name: str, roles: list, location: str, T: dict) -> str:
     import base64
-    # use a real portrait if one exists next to the app; else a monogram block
-    portrait_tag = ""
-    for cand in ("portrait.jpg", "portrait.jpeg", "portrait.png"):
-        p = Path(__file__).parent / cand
-        if p.exists():
-            b64 = base64.b64encode(p.read_bytes()).decode()
-            mime = "image/png" if cand.endswith("png") else "image/jpeg"
-            portrait_tag = f'<img class="ph" src="data:{mime};base64,{b64}" alt="{name}"/>'
-            break
-    if not portrait_tag:
-        initials = "".join(w[0] for w in name.split()[:2])
-        portrait_tag = f"""
-      <div class="ph mono">
-        <span class="ini">{initials}</span>
-        <span class="note">place portrait.jpg beside app.py<br/>to show your photo here</span>
-      </div>"""
+    photo = ""
+    p = Path(__file__).parent / "portrait_frame.jpg"
+    if p.exists():
+        b64 = base64.b64encode(p.read_bytes()).decode()
+        photo = f'<img class="ph" src="data:image/jpeg;base64,{b64}" alt="{name}"/>'
+    else:
+        photo = '<div class="ph-fallback">SB</div>'
 
     return f"""
 <!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"/>
 <style>
-  html,body {{ margin:0; background:transparent; }}
+  html,body {{ margin:0; background:transparent;
+    font-family:'Segoe UI', system-ui, sans-serif; }}
   #wrap {{
-    box-sizing:border-box; width:100%; min-height:620px;
-    background:#e3e1da; color:#16150f; border-radius:16px;
-    padding:54px 56px 44px;
-    font-family:Georgia, 'Times New Roman', serif;
-    display:grid; grid-template-columns:minmax(280px,.92fr) 1.15fr;
-    gap:56px; align-items:start; overflow:hidden; position:relative;
+    position:relative; width:100%; min-height:600px; box-sizing:border-box;
+    display:grid; grid-template-columns:minmax(300px,.9fr) 1.1fr; gap:48px;
+    align-items:center; padding:40px 24px; perspective:1100px;
+  }}
+
+  /* ---------- left: circular photo ---------- */
+  .stage {{ position:relative; display:flex; align-items:center; justify-content:center;
+    animation:phIn 1.3s ease .3s both; }}
+  .glow {{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:118%; aspect-ratio:1; border-radius:50%;
+    background:radial-gradient(circle at 50% 50%, {T['c3']}45 0%, {T['c1']}22 42%, transparent 70%);
+    filter:blur(30px); z-index:1; animation:breathe 7s ease-in-out infinite alternate;
+  }}
+  @keyframes breathe {{ to {{ transform:translate(-50%,-50%) scale(1.09); opacity:.9; }} }}
+  .tilt {{
+    position:relative; z-index:2; width:min(380px,80%); aspect-ratio:1;
+    transform-style:preserve-3d;
+    transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transition:transform .25s cubic-bezier(.2,.8,.2,1);
+  }}
+  .frame {{ position:relative; width:100%; height:100%; border-radius:50%; perspective:1000px; }}
+  /* rotating conic gradient ring */
+  .frame::before {{
+    content:''; position:absolute; inset:-3px; border-radius:50%; z-index:0;
+    background:conic-gradient(from 0deg, {T['c1']}, {T['c2']}, {T['c3']}, {T['c1']});
+    animation:spin 6s linear infinite;
+  }}
+  /* dashed counter-rotating ring for extra flair */
+  .frame::after {{
+    content:''; position:absolute; inset:-16px; border-radius:50%; z-index:0;
+    border:1.5px dashed {T['c1']}55; animation:spin 22s linear infinite reverse;
+  }}
+  @keyframes spin {{ to {{ transform:rotate(360deg); }} }}
+
+  /* ---- coin toss ---- */
+  .hop {{ position:absolute; inset:3px; z-index:1; border-radius:50%;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.75);
+    animation:hop 2.1s cubic-bezier(.3,.7,.3,1) both; }}
+  @keyframes hop {{
+    0% {{ transform:translateY(0) scale(1); }}
+    28% {{ transform:translateY(-70px) scale(1.05); }}
+    100% {{ transform:translateY(0) scale(1); }}
+  }}
+  .coin {{
+    position:absolute; inset:0; border-radius:50%; transform-style:preserve-3d;
+    transform:rotateY(0deg); transition:transform 2.1s cubic-bezier(.2,.85,.25,1);
+  }}
+  .face {{ position:absolute; inset:0; border-radius:50%; overflow:hidden;
+    -webkit-backface-visibility:hidden; backface-visibility:hidden; }}
+  .face.tails {{
+    transform:rotateY(180deg);
+    display:flex; align-items:center; justify-content:center;
+    background:#000000;
+    color:#ffffff; font-size:120px; font-weight:900; letter-spacing:.04em;
+    font-family:Georgia, serif; text-shadow:0 0 40px rgba(255,255,255,.35);
   }}
   .ph {{
-    width:100%; aspect-ratio:4/5; object-fit:cover; display:block;
-    background:#111; animation:phIn 1.2s cubic-bezier(.2,.8,.2,1) both;
+    width:100%; height:100%; object-fit:cover; object-position:50% 20%; display:block;
+    will-change:transform; animation:kenburns 12s ease-in-out infinite alternate;
   }}
-  @keyframes phIn {{ from {{ opacity:0; transform:translateY(18px); }} }}
-  .mono {{
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:18px; background:linear-gradient(160deg, #17161a, #060608);
+  @keyframes kenburns {{
+    0% {{ transform:scale(1.05) translate(0,0); }}
+    100% {{ transform:scale(1.18) translate(1%,-2%); }}
   }}
-  .mono .ini {{
-    font-size:120px; color:#e8e4d8; letter-spacing:.02em;
-    text-shadow:0 0 60px rgba(232,228,216,.25);
+  .duotone {{ position:absolute; inset:0; z-index:2; pointer-events:none; mix-blend-mode:soft-light;
+    background:linear-gradient(150deg, {T['c1']}55, transparent 45%, {T['c3']}66); }}
+  .shine {{ position:absolute; top:-40%; bottom:-40%; width:45%; left:-60%; z-index:3;
+    transform:skewX(-16deg); pointer-events:none;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+    animation:sweep 5.5s ease-in-out infinite; }}
+  @keyframes sweep {{ 0%,72% {{ left:-60%; }} 88%,100% {{ left:130%; }} }}
+  .orbit {{ position:absolute; inset:-16px; z-index:2; border-radius:50%;
+    animation:spin 14s linear infinite; }}
+  .orbit i {{ position:absolute; top:-5px; left:50%; width:11px; height:11px; border-radius:50%;
+    background:{T['c2']}; box-shadow:0 0 14px {T['c2']}; }}
+  .ph-fallback {{
+    position:absolute; inset:3px; border-radius:50%; z-index:1;
+    display:flex; align-items:center; justify-content:center; font-size:96px; font-weight:900;
+    color:{T['c1']}; background:{T['card_grad']};
   }}
-  .mono .note {{
-    font-family:'Segoe UI', sans-serif; font-size:10.5px; letter-spacing:.12em;
-    text-transform:uppercase; color:#6f6d66; text-align:center; line-height:1.8;
+  @keyframes phIn {{ from {{ opacity:0; transform:translateY(24px) scale(.96); }} }}
+
+  /* ---------- right: text ---------- */
+  .right {{ text-align:left; }}
+  .chip {{
+    display:inline-flex; align-items:center; gap:9px;
+    font-family:'Consolas', monospace; font-size:10px; letter-spacing:.32em;
+    text-transform:uppercase; color:{T['muted']};
+    border:1px solid {T['card_border']}; border-radius:99px; padding:8px 16px;
+    animation:fadeD 1s ease .2s both;
   }}
-  .right {{ padding-top:8px; }}
-  .hello {{
-    display:flex; align-items:center; gap:26px;
-    font-size:21px; margin-bottom:34px;
-    animation:rise 1s cubic-bezier(.2,.8,.2,1) .15s both;
+  .chip i {{ width:7px; height:7px; border-radius:50%; background:#7ddf9a; font-style:normal;
+    box-shadow:0 0 10px #7ddf9a; animation:pulse 2s ease-in-out infinite; }}
+  @keyframes pulse {{ 50% {{ opacity:.4; }} }}
+  @keyframes fadeD {{ from {{ opacity:0; transform:translateY(-14px); }} }}
+  .name {{
+    margin:18px 0 0; font-size:clamp(42px, 5.6vw, 82px); font-weight:900; line-height:.98;
+    letter-spacing:-.02em;
+    background:linear-gradient(92deg, {T['c1']}, {T['c3']} 55%, {T['c2']});
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:nameIn 1.1s cubic-bezier(.16,.9,.3,1.05) .2s both;
   }}
-  .hello .rule {{
-    flex:1; height:1.5px; background:#16150f; transform-origin:left;
-    animation:draw 1.1s cubic-bezier(.2,.8,.2,1) .45s both;
+  @keyframes nameIn {{ from {{ opacity:0; transform:translateY(40px); letter-spacing:.05em; }} }}
+  .desc {{
+    max-width:520px; margin:20px 0 0; font-size:18px; line-height:1.7; color:{T['muted']};
+    animation:fadeU 1s ease .55s both;
   }}
-  @keyframes draw {{ from {{ transform:scaleX(0); }} }}
-  .stmt {{
-    font-size:clamp(30px, 3.6vw, 47px); line-height:1.38; font-weight:400;
-    letter-spacing:.002em; max-width:640px;
-    animation:rise 1.2s cubic-bezier(.2,.8,.2,1) .4s both;
-  }}
-  .stmt em {{ font-style:italic; }}
+  .desc em {{ font-style:italic; color:{T['text']}; }}
+  .desc b {{ font-weight:700; color:{T['text']}; }}
   #rotRole {{
-    display:inline-block; border-bottom:2px solid rgba(22,21,15,.25);
-    transition:opacity .38s ease, transform .38s ease; will-change:opacity;
+    font-family:Georgia, serif; font-style:italic; font-weight:700; color:{T['c1']};
+    display:inline-block; border-bottom:2px solid {T['c1']}55; padding-bottom:1px;
+    transition:opacity .38s ease, transform .38s ease;
   }}
-  .stmt strong {{ font-weight:700; }}
-  @keyframes rise {{ from {{ opacity:0; transform:translateY(26px); }} }}
-  .arrow {{
-    margin-top:44px; font-size:40px; line-height:1; display:inline-block;
-    animation:rise 1s ease 1s both, dip 2.2s ease-in-out 1.6s infinite;
-  }}
-  @keyframes dip {{ 0%,100% {{ transform:translateY(0); }} 50% {{ transform:translateY(10px); }} }}
-  @media (max-width:860px) {{
-    #wrap {{ grid-template-columns:1fr; gap:26px; padding:30px 22px; min-height:0; }}
-    .ph {{ aspect-ratio:1/1; max-height:300px; object-fit:cover; }}
-    .mono {{ max-height:300px; }}
-    .mono .ini {{ font-size:72px; }}
-    .hello {{ font-size:17px; margin-bottom:22px; }}
-    .stmt {{ font-size:24px; line-height:1.45; }}
-    .arrow {{ margin-top:26px; font-size:32px; }}
+  @keyframes fadeU {{ from {{ opacity:0; transform:translateY(18px); }} }}
+
+  @media (max-width:820px) {{
+    #wrap {{ grid-template-columns:1fr; gap:30px; text-align:center; padding:30px 20px; }}
+    .right {{ text-align:center; }}
+    .desc {{ margin-left:auto; margin-right:auto; }}
+    .tilt {{ width:min(300px,70%); margin:0 auto; }}
+    .name {{ font-size:44px; }}
   }}
 </style>
 </head>
 <body>
 <div id="wrap">
-  <div>{portrait_tag}</div>
-  <div class="right">
-    <div class="hello">Hello,<span class="rule"></span></div>
-    <div class="stmt">
-      I&rsquo;m <span id="rotArt">a</span> <em class="rot"><span id="rotRole">Data Scientist</span></em>
-      based out of <strong>Kolkata, India</strong>. I build <em>intelligent</em>
-      systems &mdash; <strong>pricing engines, RAG &amp; AI agents</strong> &mdash;
-      that turn data into decisions.
+  <div class="stage">
+    <div class="glow"></div>
+    <div class="tilt" id="tilt">
+      <div class="orbit"><i></i></div>
+      <div class="frame">
+        <div class="hop">
+          <div class="coin" id="coin">
+            <div class="face heads">
+              {photo}
+              <div class="duotone"></div>
+              <div class="shine"></div>
+            </div>
+            <div class="face tails"><span>SB</span></div>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="arrow">&#8681;</div>
+  </div>
+  <div class="right">
+    <div class="chip"><i></i>Available for work · {location.split(",")[0]}</div>
+    <h1 class="name">{name}</h1>
+    <p class="desc">I&rsquo;m <span id="rotArt">a</span> <span id="rotRole">Data Scientist</span>
+    based out of Kolkata, India. I build <em>intelligent</em> systems &mdash;
+    <b>pricing engines, RAG &amp; AI agents</b> &mdash; that turn data into decisions.</p>
   </div>
 </div>
 <script>
-// roles rotate continuously, editorial fade style
 const ROLES = ["Data Scientist", "Data Engineer", "AI Developer",
                "RAG Architect", "Prompt Engineer", "GenAI Engineer",
                "Pricing Specialist", "Business Analyst", "Data Analyst"];
+const article = (r) => "aeiouAEIOU".indexOf(r[0]) >= 0 ? "an" : "a";
 const el = document.getElementById('rotRole');
 const art = document.getElementById('rotArt');
-const article = (r) => (r.startsWith("AI") ? "an" : "a");
 let ri = 0;
 setInterval(() => {{
-  el.style.opacity = 0;
-  el.style.transform = 'translateY(8px)';
+  el.style.opacity = 0; el.style.transform = 'translateY(8px)';
   setTimeout(() => {{
     ri = (ri + 1) % ROLES.length;
     el.textContent = ROLES[ri];
     if (art) art.textContent = article(ROLES[ri]);
-    el.style.opacity = 1;
-    el.style.transform = 'none';
+    el.style.opacity = 1; el.style.transform = 'none';
   }}, 380);
-}}, 2600);
+}}, 2400);
+
+// coin toss — always lands HEADS (photo); then flips to the other face
+// every 120s, alternating photo <-> monogram indefinitely.
+(function() {{
+  const coin = document.getElementById('coin');
+  if (!coin) return;
+  let deg = 360 * 5;                               // 5 spins, settle on heads (photo)
+  setTimeout(() => {{ coin.style.transform = 'rotateY(' + deg + 'deg)'; }}, 80);
+  setInterval(() => {{
+    deg += 180;                                    // half turn -> show the other face
+    coin.style.transform = 'rotateY(' + deg + 'deg)';
+  }}, 120000);
+}})();
+
+// 3D tilt following the cursor
+(function() {{
+  const wrap = document.getElementById('wrap');
+  const tilt = document.getElementById('tilt');
+  if (!wrap || !tilt) return;
+  wrap.addEventListener('mousemove', e => {{
+    const r = tilt.getBoundingClientRect();
+    const x = (e.clientX - (r.left + r.width/2)) / r.width;
+    const y = (e.clientY - (r.top + r.height/2)) / r.height;
+    tilt.style.setProperty('--ry', (x * 16) + 'deg');
+    tilt.style.setProperty('--rx', (-y * 14) + 'deg');
+  }});
+  wrap.addEventListener('mouseleave', () => {{
+    tilt.style.setProperty('--ry','0deg'); tilt.style.setProperty('--rx','0deg');
+  }});
+}})();
 </script>
 </body>
 </html>

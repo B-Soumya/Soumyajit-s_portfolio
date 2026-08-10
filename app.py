@@ -20,6 +20,14 @@ profile_data = importlib.reload(profile_data)
 theme = importlib.reload(theme)
 viz3d = importlib.reload(viz3d)
 
+import base64 as _b64
+from pathlib import Path as _Path
+_resume = _Path(__file__).parent / "static" / "resume.pdf"
+_CV_HREF = (
+    "data:application/pdf;base64," + _b64.b64encode(_resume.read_bytes()).decode()
+    if _resume.exists() else "#"
+)
+
 PROFILE = profile_data.PROFILE
 THEMES = theme.THEMES
 
@@ -116,12 +124,29 @@ st.markdown(
     font-weight:500; font-size:19px; letter-spacing:.01em; text-decoration:none;
     color:{T['text']}; white-space:nowrap;
   }}
-  .nav .links {{ display:flex; gap:22px; flex-wrap:wrap; }}
+  .nav .links {{ display:flex; gap:26px; flex-wrap:nowrap; align-items:center; }}
   .nav .links a {{
-    color:{T['muted']}; text-decoration:none; font-size:12px; font-weight:700;
-    letter-spacing:.16em; text-transform:uppercase; transition:color .25s;
+    position:relative; color:{T['muted']}; text-decoration:none; font-size:11.5px;
+    font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+    padding:4px 0; white-space:nowrap; transition:color .28s ease;
   }}
-  .nav .links a:hover {{ color:{C1}; }}
+  /* animated underline that grows from the centre on hover / active */
+  .nav .links a::after {{
+    content:''; position:absolute; left:0; right:0; bottom:-3px; height:2px;
+    background:linear-gradient(90deg,{C1},{C2}); border-radius:2px;
+    transform:scaleX(0); transform-origin:center; transition:transform .3s ease;
+  }}
+  .nav .links a:hover {{ color:{T['text']}; }}
+  .nav .links a:hover::after {{ transform:scaleX(1); }}
+  .nav .links a.active {{ color:{C1}; }}
+  .nav .links a.active::after {{ transform:scaleX(1); }}
+  .nav .cv-btn {{
+    white-space:nowrap; text-decoration:none; font-size:11px; font-weight:700;
+    letter-spacing:.14em; text-transform:uppercase; color:{T['bg']};
+    background:{T['text']}; padding:9px 18px; border-radius:99px;
+    transition:background .25s, color .25s, transform .25s;
+  }}
+  .nav .cv-btn:hover {{ background:{C1}; color:{T['bg']}; transform:translateY(-2px); }}
   .anchor {{ display:block; position:relative; top:-72px; visibility:hidden; }}
 
   /* ------- marquee ------- */
@@ -261,6 +286,36 @@ st.markdown(
   }}
   @keyframes ghostIn {{ from {{ opacity:0; transform:translateX(-40px); }} to {{ opacity:.16; }} }}
 
+  .cta-let {{
+    display:flex; align-items:center; justify-content:center; gap:26px;
+    margin:80px 0 -20px; font-weight:900; letter-spacing:.02em;
+    font-size:clamp(56px, 9vw, 120px); line-height:1;
+  }}
+  .cta-let .fixed {{
+    color:transparent; -webkit-text-stroke:1.8px {T['text']};
+  }}
+  .cta-let .swap {{
+    position:relative; display:inline-block; overflow:hidden;
+    height:1.04em; min-width:8.6ch; vertical-align:middle;
+  }}
+  .cta-let .w {{
+    position:absolute; left:0; top:0; line-height:1.04; color:{C1};
+    opacity:0; transform:translateY(70%);
+    animation:wcycle 7.8s cubic-bezier(.2,.8,.2,1) infinite;
+  }}
+  .cta-let .w:nth-child(1) {{ animation-delay:0s; }}
+  .cta-let .w:nth-child(2) {{ animation-delay:2.6s; }}
+  .cta-let .w:nth-child(3) {{ animation-delay:5.2s; }}
+  @keyframes wcycle {{
+    0%   {{ opacity:0; transform:translateY(72%); }}
+    5%   {{ opacity:1; transform:none; }}
+    30%  {{ opacity:1; transform:none; }}
+    35%  {{ opacity:0; transform:translateY(-72%); }}
+    100% {{ opacity:0; transform:translateY(72%); }}
+  }}
+  @media (max-width:820px) {{
+    .cta-let {{ gap:14px; margin:52px 0 -12px; }}
+  }}
   .marquee.giant {{ border:none; padding:4px 0; margin:76px 0 -26px; }}
   .marquee.giant .track {{ animation-duration:26s; }}
   .marquee.giant .mi {{
@@ -282,25 +337,30 @@ st.markdown(
     border:1px solid {T['card_border']};
   }}
   .vision h3 {{
-    margin:0 0 14px; font-size:clamp(28px, 4vw, 44px); font-weight:800;
+    margin:0 0 16px; font-size:clamp(28px, 4vw, 46px); font-weight:800;
     color:{T['text']}; letter-spacing:-.01em;
-    animation:floatIn .9s ease backwards;
   }}
   .vision p {{
-    margin:0 auto 30px; max-width:560px; color:{T['muted']};
-    font-size:14.5px; line-height:1.75;
-    animation:floatIn .9s ease .15s backwards;
+    margin:0 auto 30px; max-width:660px; color:{T['muted']};
+    font-size:15.5px; line-height:1.8;
   }}
+  /* expressive typography: words rise through a mask, staggered */
+  .vision .w {{ display:inline-block; overflow:hidden; vertical-align:bottom; padding-bottom:.1em; }}
+  .vision .w > span {{
+    display:inline-block; transform:translateY(115%) rotate(4deg); opacity:0;
+  }}
+  .vision.go .w > span {{ animation:wordRise .7s cubic-bezier(.2,.9,.3,1.1) forwards; }}
+  @keyframes wordRise {{ to {{ transform:none; opacity:1; }} }}
   .vlinks {{ display:flex; gap:34px; justify-content:center; flex-wrap:wrap;
     animation:floatIn .9s ease .3s backwards; }}
-  .vlink {{
-    color:{T['text']}; text-decoration:none; font-weight:700; font-size:15px;
+  .vision a.vlink, .vision a.vlink:link, .vision a.vlink:visited {{
+    color:{T['text']} !important; text-decoration:none !important; font-weight:700; font-size:15px;
     border-bottom:1.6px solid {T['text']}; padding-bottom:3px;
     transition:color .25s, border-color .25s;
   }}
-  .vlink .arr {{ display:inline-block; transition:transform .25s; }}
-  .vlink:hover {{ color:{C2}; border-color:{C2}; }}
-  .vlink:hover .arr {{ transform:translate(3px,-3px); }}
+  .vision a.vlink .arr {{ display:inline-block; transition:transform .25s; }}
+  .vision a.vlink:hover {{ color:{C2} !important; border-color:{C2}; text-decoration:none !important; }}
+  .vision a.vlink:hover .arr {{ transform:translate(3px,-3px); }}
   @media (max-width:820px) {{
     .vision {{ padding:48px 16px 44px; }}
     .vlinks {{ gap:20px; }}
@@ -326,6 +386,7 @@ st.markdown(
   .mnav .mlinks a:hover {{ background:{C1}22; color:{C1}; }}
   @media (max-width:820px) {{
     .nav .links {{ display:none; }}
+    .nav .cv-btn {{ display:none; }}
     .mnav {{ display:block; }}
     .nav .brand {{ font-size:16px; }}
     .nav-inner {{ padding-right:96px; }}
@@ -502,6 +563,32 @@ st.markdown(
   .btn.ghost {{ color:{C1}; border:1.5px solid {C1}; }}
   .btn.ghost:hover {{ background:{C1}18; box-shadow:0 0 26px -6px {C1};
     transform:translateY(-4px); }}
+  /* animated social icon buttons */
+  .iconrow {{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:6px; }}
+  .iconbtn {{
+    position:relative; width:56px; height:56px; border-radius:18px;
+    display:flex; align-items:center; justify-content:center;
+    color:{T['text']} !important; text-decoration:none !important;
+    border:1px solid {T['card_border']}; background:{T['card_bg']};
+    transition:transform .32s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s, color .3s;
+  }}
+  .iconbtn .ic {{ display:flex; animation:iconFloat 4s ease-in-out infinite; }}
+  .iconbtn:nth-child(2) .ic {{ animation-delay:.5s; }}
+  .iconbtn:nth-child(3) .ic {{ animation-delay:1s; }}
+  .iconbtn:nth-child(4) .ic {{ animation-delay:1.5s; }}
+  .iconbtn:nth-child(5) .ic {{ animation-delay:2s; }}
+  .iconbtn .ic svg {{ width:25px; height:25px; transition:transform .35s cubic-bezier(.2,.8,.3,1.3); }}
+  .iconbtn:hover {{ transform:translateY(-8px) scale(1.07);
+    color:var(--b) !important; border-color:var(--b); box-shadow:0 18px 40px -14px var(--b); }}
+  .iconbtn:hover .ic svg {{ transform:rotate(-8deg) scale(1.14); }}
+  .iconbtn .tip {{
+    position:absolute; bottom:-30px; left:50%; transform:translateX(-50%) translateY(4px);
+    white-space:nowrap; font-size:11px; font-weight:700; letter-spacing:.03em;
+    padding:4px 10px; border-radius:8px; background:{T['text']}; color:{T['bg']};
+    opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+  }}
+  .iconbtn:hover .tip {{ opacity:1; transform:translateX(-50%) translateY(0); }}
+  @keyframes iconFloat {{ 0%,100%{{ transform:translateY(0); }} 50%{{ transform:translateY(-5px); }} }}
   .foot {{ color:{T['faint']}; font-size:12.5px; margin-top:40px; letter-spacing:.08em; }}
 </style>
 """,
@@ -525,22 +612,23 @@ def section(num: str, title: str, anchor: str = "", kicker: str = ""):
 
 
 # ================================================================== STICKY NAV
-_nav_links = "".join(
-    f'<a href="#{a}">{label}</a>'
-    for label, a in [
-        ("About", "about"), ("Experience", "experience"), ("Impact", "impact"),
-        ("Projects", "projects"), ("Beliefs", "beliefs"), ("Skills", "skills"),
-        ("Education", "education"), ("Contact", "contact"),
-    ]
-)
+_nav_items = [
+    ("About", "about"), ("Experience", "experience"), ("Impact", "impact"),
+    ("Projects", "projects"), ("Beliefs", "beliefs"), ("Skills", "skills"),
+    ("Education", "education"), ("Contact", "contact"),
+]
+_nav_links = "".join(f'<a href="#{a}" data-target="{a}">{label}</a>' for label, a in _nav_items)
 st.markdown(
     f"""
 <div class="progress"></div>
 <div class="nav"><div class="nav-inner">
   <a class="brand" href="#top">Soumyajit Basak</a>
   <div class="links">{_nav_links}</div>
+  <a class="cv-btn" href="{_CV_HREF}" download="Soumyajit_Basak_Resume.pdf" target="_blank">Download CV ↓</a>
   <details class="mnav"><summary>☰</summary>
-    <div class="mlinks">{_nav_links}</div>
+    <div class="mlinks">{_nav_links}
+      <a href="{_CV_HREF}" download="Soumyajit_Basak_Resume.pdf" target="_blank">⬇ Download CV</a>
+    </div>
   </details>
 </div></div>
 <span class="anchor" id="top"></span>
@@ -548,10 +636,38 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# scroll-spy: highlight the nav link for whichever section is in view.
+# Runs inside a same-origin srcdoc iframe and drives the parent document.
+import streamlit.components.v1 as _components
+
+_components.html(
+    """
+<script>
+const doc = window.parent.document;
+function spy() {
+  const links = [...doc.querySelectorAll('.nav .links a[data-target]')];
+  if (!links.length) return;
+  let bestId = null, bestTop = -Infinity;
+  links.forEach(a => {
+    const el = doc.getElementById(a.dataset.target);
+    if (!el) return;
+    const top = el.getBoundingClientRect().top;
+    if (top <= 150 && top > bestTop) { bestTop = top; bestId = a.dataset.target; }
+  });
+  if (bestId === null) bestId = links[0].dataset.target;   // above the first section
+  links.forEach(a => a.classList.toggle('active', a.dataset.target === bestId));
+}
+setInterval(spy, 250);
+spy();
+</script>
+""",
+    height=0,
+)
+
 # ================================================================== 1 · HERO (3D)
 embed(
     viz3d.hero_html(PROFILE["name"], PROFILE["typed_roles"], PROFILE["location"], T),
-    650,
+    640,
 )
 
 # ================================================================== marquee
@@ -669,13 +785,18 @@ with col_cert:
         for h in PROFILE["honors"]:
             st.markdown(f'<div class="cert">🏆 <span>{h}</span></div>', unsafe_allow_html=True)
 
-# ================================================================== giant CTA marquee
-_cta = "".join(
-    f'<span class="mi">{m}</span><span class="ms">✦</span>'
-    for m in ["LET'S TALK", "LET'S BUILD", "LET'S OPTIMIZE"]
-)
+# ================================================================== giant CTA — LET'S + rotating word
 st.markdown(
-    f'<div class="marquee giant rev"><div class="track">{_cta}{_cta}</div></div>',
+    """
+<div class="cta-let">
+  <span class="fixed">LET'S</span>
+  <span class="swap">
+    <span class="w">TALK</span>
+    <span class="w">BUILD</span>
+    <span class="w">OPTIMIZE</span>
+  </span>
+</div>
+""",
     unsafe_allow_html=True,
 )
 
@@ -683,12 +804,23 @@ st.markdown(
 _wa = "https://wa.me/917003178047"
 _wa_chat = _wa + "?text=" + "Hi%20Soumyajit%2C%0AI%20came%20across%20your%20portfolio%20and%20would%20love%20to%20chat.%20I%E2%80%99d%20be%20glad%20to%20connect%20and%20discuss%20potential%20opportunities%20or%20areas%20of%20mutual%20interest.%0APlease%20let%20me%20know%20a%20convenient%20time%20for%20us%20to%20connect."
 _wa_call = _wa + "?text=" + "Hi%20Soumyajit%2C%20please%20call%20me%20back%20%E2%80%94%20I%27d%20like%20to%20discuss%20a%20project."
+
+
+def _words(text: str, base: float, per: float) -> str:
+    out = ""
+    for i, w in enumerate(text.split(" ")):
+        out += f'<span class="w"><span style="animation-delay:{base + i * per:.2f}s">{w}&nbsp;</span></span>'
+    return out
+
+
+_vh = _words("Got a Vision? Let's Bring It to Life!", 0.0, 0.06)
+_vp1 = _words("I'm always excited to collaborate on bold ideas, innovative products, and meaningful AI solutions.", 0.5, 0.022)
+_vp2 = _words("Whether you're starting from scratch, refining an existing concept, or looking to turn an idea into a production-ready solution — let's build something remarkable together.", 0.9, 0.018)
 st.markdown(
     f"""
 <div class="vision">
-  <h3>Got a Vision? Let's Bring It to Life!</h3>
-  <p>I'm always excited to collaborate on new and innovative projects.
-  Whether you're starting from scratch or refining an existing idea.</p>
+  <h3>{_vh}</h3>
+  <p>{_vp1}<br/>{_vp2}</p>
   <div class="vlinks">
     <a class="vlink" href="{_wa_chat}" target="_blank">Chat on WhatsApp <span class="arr">↗</span></a>
     <a class="vlink" href="{_wa_call}" target="_blank">Request a Callback <span class="arr">↗</span></a>
@@ -697,20 +829,52 @@ st.markdown(
 """,
     unsafe_allow_html=True,
 )
+# trigger the word reveal when the block scrolls into view
+_components.html(
+    """
+<script>
+const doc = window.parent.document;
+const v = doc.querySelector('.vision');
+if (v) {
+  const io = new IntersectionObserver((es) => {
+    es.forEach(e => { if (e.isIntersecting) { v.classList.add('go'); io.disconnect(); } });
+  }, { threshold: 0.2 });
+  io.observe(v);
+}
+</script>
+""",
+    height=0,
+)
 
 # ================================================================== 7 · CONTACT
+_ICON_SVG = {
+    "email": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>',
+    "linkedin": '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>',
+    "github": '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.02-2.05-3.34.73-4.05-1.61-4.05-1.61-.54-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.96 0-1.32.47-2.39 1.24-3.23-.13-.31-.54-1.53.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.18.77.84 1.23 1.91 1.23 3.23 0 4.63-2.8 5.65-5.48 5.95.43.37.81 1.1.81 2.22 0 1.61-.01 2.9-.01 3.29 0 .32.21.7.82.58C20.57 22.29 24 17.8 24 12.5 24 5.87 18.63.5 12 .5z"/></svg>',
+    "website": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.7 2.6 16.3 0 19M12 2.5c-2.6 2.7-2.6 16.3 0 19"/></svg>',
+    "databreaks": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9.5" cy="5" rx="6" ry="2.5"/><path d="M3.5 5v6c0 1.38 2.69 2.5 6 2.5"/><path d="M3.5 8c0 1.38 2.69 2.5 6 2.5"/><path d="M15.5 5v4.2"/><path d="M18.4 12.2l.85 2.35 2.35.85-2.35.85-.85 2.35-.85-2.35-2.35-.85 2.35-.85z"/></svg>',
+}
+# (key, clean label, brand accent) aligned with PROFILE["links"] order
+_ICON_META = [
+    ("email", "Email", C1),
+    ("linkedin", "LinkedIn", C2),
+    ("github", "GitHub", C3),
+    ("website", "Website", C1),
+    ("databreaks", "DatabreaksAI", C2),
+]
 _btns = "".join(
-    f'<a class="btn {style}" href="{url}"'
+    f'<a class="iconbtn" style="--b:{brand}" href="{url}"'
     + (' target="_blank"' if not url.startswith("mailto:") else "")
-    + f">{label}</a>"
-    for label, url, style in PROFILE["links"]
+    + f' aria-label="{lbl}"><span class="ic">{_ICON_SVG[key]}</span>'
+    + f'<span class="tip">{lbl}</span></a>'
+    for (key, lbl, brand), (_, url, _style) in zip(_ICON_META, PROFILE["links"])
 )
 st.markdown(
     f"""
 <span class="anchor" id="contact"></span><div class="contact">
   <h3>Let's Build Something Intelligent</h3>
   <p>{PROFILE['resume_note']}</p>
-  <div class="btns">{_btns}</div>
+  <div class="iconrow">{_btns}</div>
   <div class="foot">© 2026 {PROFILE['name']} · Crafted with Streamlit + Three.js ✦</div>
 </div>
 """,

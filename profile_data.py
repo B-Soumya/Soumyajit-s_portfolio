@@ -279,20 +279,20 @@ PROFILE = {
                 "and Chat — over research papers, on free-tier Groq Llama, Gemini and Qwen with "
                 "local sentence-transformer embeddings."
             ),
-            "tech": ["Multi-Agent", "Groq", "Gemini", "Embeddings"],
-            "link": "",
+            "tech": ["Multi-Agent", "RAG", "Groq", "Gemini", "Ollama"],
+            "link": "https://reclyticsai.streamlit.app/",
             "accent": "#ffb340",
         },
         {
             "title": "PyTestIQ",
-            "subtitle": "AI-generated tests · max branch coverage",
+            "subtitle": "Agentic AI pytest generator · max branch coverage",
             "description": (
-                "Generates comprehensive pytest suites via Groq LLMs: full branch coverage, 30+ "
-                "edge-case patterns, boundary values, exception paths and parametrized inputs — "
-                "from raw Python source."
+                "Agentic AI tool that auto-generates pytest suites, coverage reports and code-"
+                "relationship graphs from GitHub/GitLab repos or ZIP files — multi-LLM (Ollama, "
+                "Groq, Hugging Face + paid APIs) for flexible, scalable test generation."
             ),
-            "tech": ["Groq", "Llama", "pytest", "Python"],
-            "link": "",
+            "tech": ["Agentic AI", "Groq", "Ollama", "pytest"],
+            "link": "https://pytestiq.streamlit.app/",
             "accent": "#4d9dff",
         },
         {
@@ -330,20 +330,27 @@ PROFILE = {
         ],
         "Engineering & Platforms": [
             ("Python", 95),
-            ("SQL · BigQuery", 88),
+            ("SQL · BigQuery · Snowflake", 88),
             ("PySpark · Databricks", 85),
-            ("Streamlit", 92),
-            ("Docker", 80),
+            ("LangChain · LangGraph", 85),
+            ("Streamlit · Docker", 88),
+            ("AWS · Azure · GCP", 82),
+        ],
+        "Tools & Collaboration": [
+            ("Git · GitHub · GitLab · Bitbucket", 90),
+            ("JIRA · Smartsheet", 86),
+            ("SSIS · ETL Pipelines", 84),
             ("Power BI · Tableau · Spotfire", 86),
         ],
     },
 
     # every skill below also orbits inside the 3D skill globe
     "globe_skills": [
-        "Python", "SQL", "BigQuery", "PySpark", "Databricks", "Azure",
-        "GPT-4", "Gemini", "Groq", "Claude", "Streamlit", "Docker",
-        "PuLP", "NLP", "ML", "Statistics", "Simulation", "Power BI",
-        "Tableau", "Spotfire", "Selenium", "Pandas", "R", "Optimization",
+        "Python", "SQL", "BigQuery", "Snowflake", "PySpark", "Databricks",
+        "LangChain", "LangGraph", "GPT-4", "Claude", "Gemini", "Deepseek",
+        "Groq", "RAG", "Prompt Eng", "AWS", "Azure", "GCP", "Streamlit",
+        "Docker", "PuLP", "NLP", "ML", "Statistics", "Power BI", "Spotfire",
+        "SSIS", "Selenium", "Git", "GitLab", "JIRA", "Smartsheet", "Pandas", "R",
     ],
 
     # --------------------------------------------------------------- education
@@ -386,9 +393,10 @@ PROFILE = {
         "Spot Award",
     ],
     "publications": [
-        "keytext — keyword-based text extraction toolkit (Python package)",
-        "ML approach for predicting groundwater quality for SDG 6.0 drinking-water safety",
-        "LLMFLOPS — LLM FLOPs, memory, latency & energy estimator",
+        "Basak, S. et al. (2024) — ML Approach for Predicting Groundwater Quality (SDG 6.0), "
+        "in Data and AI for Sustainability, Taylor & Francis",
+        "keytext — keyword-based text-extraction toolkit · PyPI (2024)",
+        "llm-flops — LLM FLOPs / memory / latency / energy / cost estimator · PyPI (2026)",
     ],
 
     # -------------------------------------------------------------- marquee strip

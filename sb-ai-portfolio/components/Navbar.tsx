@@ -17,9 +17,19 @@ const LINKS = [
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("#top");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      // scroll-spy: pick the last section whose top has passed 150px
+      let best = "#top";
+      for (const [, href] of LINKS) {
+        const el = document.getElementById(href.slice(1));
+        if (el && el.getBoundingClientRect().top <= 150) best = href;
+      }
+      setActive(best);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -43,22 +53,43 @@ export default function Navbar() {
 
         {/* desktop links */}
         <div className="hidden items-center gap-6 lg:flex">
-          {LINKS.map(([label, href]) => (
-            <a
-              key={href}
-              href={href}
-              className="font-mono text-[11px] font-semibold uppercase tracking-[.18em] text-slate-400 transition hover:text-cyan"
-            >
-              {label}
-            </a>
-          ))}
+          {LINKS.map(([label, href]) => {
+            const isActive = active === href;
+            return (
+              <a
+                key={href}
+                href={href}
+                className={`group relative font-mono text-[11px] font-semibold uppercase tracking-[.18em] transition ${
+                  isActive ? "text-cyan" : "text-slate-400 hover:text-slate-100"
+                }`}
+              >
+                {label}
+                <span
+                  className={`absolute -bottom-1.5 left-0 right-0 h-[2px] origin-center rounded bg-gradient-to-r from-cyan to-violet transition-transform duration-300 ${
+                    isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                  }`}
+                />
+              </a>
+            );
+          })}
         </div>
 
-        <div className="hidden items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/5 px-3.5 py-1.5 md:flex">
-          <span className="status-dot h-2 w-2 rounded-full bg-emerald-400" />
-          <span className="font-mono text-[10px] tracking-[.14em] text-emerald-300">
-            Available for AI Opportunities
-          </span>
+        <div className="hidden items-center gap-4 lg:flex">
+          <div className="hidden items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/5 px-3.5 py-1.5 xl:flex">
+            <span className="status-dot h-2 w-2 rounded-full bg-emerald-400" />
+            <span className="font-mono text-[10px] tracking-[.14em] text-emerald-300">
+              Available for AI Opportunities
+            </span>
+          </div>
+          <a
+            href="/resume.pdf"
+            download="Soumyajit_Basak_Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="whitespace-nowrap rounded-full bg-slate-100 px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[.14em] text-void transition hover:-translate-y-0.5 hover:bg-cyan"
+          >
+            Download CV ↓
+          </a>
         </div>
 
         {/* mobile burger */}
@@ -92,6 +123,16 @@ export default function Navbar() {
               </a>
             ))}
           </div>
+          <a
+            href="/resume.pdf"
+            download="Soumyajit_Basak_Resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+            className="mt-3 block rounded-lg bg-slate-100 px-4 py-2.5 text-center font-mono text-xs font-bold uppercase tracking-[.15em] text-void"
+          >
+            ↓ Download CV
+          </a>
         </motion.div>
       )}
     </motion.header>
