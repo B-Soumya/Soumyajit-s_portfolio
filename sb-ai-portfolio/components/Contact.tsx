@@ -173,7 +173,7 @@ export default function Contact() {
             open to conversations about pricing optimization, GenAI, RAG systems and
             production data science.
           </p>
-          <div className="mt-8 flex flex-wrap gap-4">
+          <div className="mt-8 flex flex-nowrap items-center gap-5 sm:gap-7">
             {SOCIALS.map((s, i) => (
               <motion.a
                 key={s.key}
@@ -186,20 +186,20 @@ export default function Contact() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ delay: i * 0.08, duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
-                whileHover={{ y: -8, scale: 1.08 }}
+                whileHover={{ y: -8, scale: 1.12 }}
                 whileTap={{ scale: 0.92 }}
-                className="group relative flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[.04] text-slate-300 transition-[color,border-color,box-shadow] duration-300 hover:border-[color:var(--b)] hover:text-[color:var(--b)] hover:shadow-[0_16px_40px_-14px_var(--b)]"
+                className="group relative flex h-11 w-11 shrink-0 items-center justify-center bg-transparent text-slate-300 transition-colors duration-300 hover:text-[color:var(--b)]"
               >
                 <motion.span
-                  className="block h-6 w-6"
+                  className="block h-7 w-7"
                   animate={{ y: [0, -5, 0] }}
                   transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: i * 0.35 }}
                 >
-                  <span className="block h-full w-full transition-transform duration-300 group-hover:-rotate-[8deg] group-hover:scale-110">
+                  <span className="block h-full w-full transition-[transform,filter] duration-300 group-hover:-rotate-[8deg] group-hover:scale-110 group-hover:[filter:drop-shadow(0_6px_14px_var(--b))]">
                     {s.svg}
                   </span>
                 </motion.span>
-                <span className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-white/90 px-2 py-1 text-[10px] font-bold text-void opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
+                <span className="pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-white/90 px-2 py-1 text-[10px] font-bold text-void opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
                   {s.label}
                 </span>
               </motion.a>

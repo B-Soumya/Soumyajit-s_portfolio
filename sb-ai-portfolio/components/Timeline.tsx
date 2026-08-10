@@ -64,45 +64,68 @@ function ClientShow() {
   ];
   const n = PROFILE.clients.length;
   const [cur, setCur] = useState(0);
+
+  // measure the deck width so card offsets scale with the container instead of
+  // using fixed pixels (which overflowed the page on small screens).
+  const deckRef = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(620);
+  useEffect(() => {
+    const el = deckRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver((es) => setW(es[0].contentRect.width));
+    ro.observe(el);
+    setW(el.getBoundingClientRect().width);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     const t = setInterval(() => setCur((c) => (c + 1) % n), 3600);
     return () => clearInterval(t);
   }, [n]);
 
+  const compact = w < 560;
+  const dx = compact ? [0, 16, 30] : [0, 34, 66];
+  const dy = compact ? [0, 9, 18] : [0, 14, 26];
+  const rot = compact ? [0, 1.6, 3.2] : [0, 2.4, 4.6];
+  const scl = [1, 0.94, 0.88];
+  const op = [1, 0.85, 0.55];
+  const leaveX = -(w * 0.92 + 40); // fully clears the (clipped) deck
+
   // deck slot for each card relative to the front card
   const slot = (i: number) => (i - cur + n) % n;
-  const variants = [
-    { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1, zIndex: 5 },
-    { x: 34, y: 14, scale: 0.94, rotate: 2.4, opacity: 0.85, zIndex: 4 },
-    { x: 66, y: 26, scale: 0.88, rotate: 4.6, opacity: 0.55, zIndex: 3 },
-  ];
 
   return (
     <div className="mt-12">
       <div className="mb-4 font-mono text-[11px] uppercase tracking-[.2em] text-slate-500">
         ▸ Clients served
       </div>
-      <div className="relative flex h-[318px] items-center justify-center [perspective:1100px]">
+      <div
+        ref={deckRef}
+        className="relative flex h-[clamp(230px,46vw,318px)] items-center justify-center overflow-hidden [perspective:1100px]"
+      >
         {PROFILE.clients.map((c, i) => {
           const s = slot(i);
           const pal = PAL[i % PAL.length];
           const leaving = s === n - 1; // just left the front
+          const idx = Math.min(s, 2);
           const v = leaving
-            ? { x: -560, y: 0, scale: 1, rotate: -10, opacity: 0, zIndex: 6 }
-            : variants[Math.min(s, 2)] ?? { x: 90, y: 36, scale: 0.84, rotate: 6, opacity: 0, zIndex: 2 };
+            ? { x: leaveX, y: 0, scale: 1, rotate: -10, opacity: 0, zIndex: 6 }
+            : s <= 2
+              ? { x: dx[idx], y: dy[idx], scale: scl[idx], rotate: rot[idx], opacity: op[idx], zIndex: 5 - idx }
+              : { x: dx[2] + 20, y: dy[2] + 10, scale: 0.84, rotate: 6, opacity: 0, zIndex: 2 };
           return (
             <motion.div
               key={c.name}
               animate={v}
               transition={{ duration: 0.75, ease: [0.22, 0.9, 0.24, 1] }}
               style={{ background: pal.bg, color: pal.fg, zIndex: v.zIndex }}
-              className="absolute w-[min(620px,82%)] rounded-[20px] border border-black/10 px-9 pb-7 pt-8 font-serif shadow-[0_24px_60px_-24px_rgba(0,0,0,.5)]"
+              className="absolute w-[86%] max-w-[620px] rounded-[20px] border border-black/10 px-6 pb-6 pt-7 font-serif shadow-[0_24px_60px_-24px_rgba(0,0,0,.5)] sm:px-9 sm:pb-7 sm:pt-8"
             >
-              <div className="mb-3 flex items-baseline justify-between">
-                <span className="font-mono text-[10.5px] uppercase tracking-[.3em]" style={{ color: pal.acc }}>
+              <div className="mb-3 flex items-baseline justify-between gap-3">
+                <span className="font-mono text-[9.5px] uppercase tracking-[.24em] sm:text-[10.5px] sm:tracking-[.3em]" style={{ color: pal.acc }}>
                   {c.sector}
                 </span>
-                <span className="font-mono text-[11px] tracking-[.18em] opacity-55">
+                <span className="shrink-0 font-mono text-[10px] tracking-[.18em] opacity-55 sm:text-[11px]">
                   {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
                 </span>
               </div>
@@ -112,7 +135,7 @@ function ClientShow() {
                     initial={{ opacity: 0, y: 16, scale: 0.97 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{ delay: 0.12, duration: 0.7, ease: [0.18, 0.9, 0.28, 1.12] }}
-                    className="text-4xl font-bold leading-none md:text-5xl"
+                    className="text-[clamp(26px,6.4vw,48px)] font-bold leading-[1.02]"
                   >
                     {c.name}
                   </motion.div>
@@ -127,16 +150,16 @@ function ClientShow() {
                     initial={{ opacity: 0, y: 12 }}
                     animate={{ opacity: 0.75, y: 0 }}
                     transition={{ delay: 0.45, duration: 0.7 }}
-                    className="text-sm italic leading-relaxed"
+                    className="text-[13px] italic leading-relaxed sm:text-sm"
                   >
                     {c.note}
                   </motion.div>
                 </>
               ) : (
                 <>
-                  <div className="text-4xl font-bold leading-none md:text-5xl">{c.name}</div>
+                  <div className="text-[clamp(26px,6.4vw,48px)] font-bold leading-[1.02]">{c.name}</div>
                   <div className="my-3 h-[2.5px] w-14" style={{ background: pal.acc }} />
-                  <div className="text-sm italic leading-relaxed opacity-75">{c.note}</div>
+                  <div className="text-[13px] italic leading-relaxed opacity-75 sm:text-sm">{c.note}</div>
                 </>
               )}
             </motion.div>
@@ -191,7 +214,7 @@ export default function Timeline() {
               <div
                 data-band-head
                 aria-expanded={isOpen}
-                className="grid w-full items-center gap-6 px-7 py-7 text-left md:grid-cols-[minmax(200px,1fr)_2.2fr_34px] md:px-9"
+                className="grid w-full grid-cols-[1fr_28px] items-center gap-4 px-5 py-6 text-left md:grid-cols-[minmax(200px,1fr)_2.2fr_34px] md:gap-6 md:px-9 md:py-7"
               >
                 <div className="hidden md:block">
                   <div className="mb-1.5 font-mono text-[11px] uppercase tracking-[.14em]" style={{ color: band.sub }}>
@@ -201,10 +224,15 @@ export default function Timeline() {
                     “{teaser}
                   </div>
                 </div>
-                <h3 className="font-serif text-xl font-semibold leading-snug md:text-[29px]">
-                  <span className="opacity-80">“</span>{job.role}{" "}
-                  <span className="italic" style={{ color: band.acc }}>@ {job.company}</span>
-                </h3>
+                <div>
+                  <div className="mb-1 font-mono text-[10px] uppercase tracking-[.12em] md:hidden" style={{ color: band.sub }}>
+                    {job.period} · {job.location}
+                  </div>
+                  <h3 className="font-serif text-[17px] font-semibold leading-snug sm:text-xl md:text-[29px]">
+                    <span className="opacity-80">“</span>{job.role}{" "}
+                    <span className="italic" style={{ color: band.acc }}>@ {job.company}</span>
+                  </h3>
+                </div>
                 <motion.span
                   animate={{ rotate: isOpen ? 180 : 0 }}
                   transition={{ duration: 0.4 }}
@@ -223,8 +251,8 @@ export default function Timeline() {
                     transition={{ duration: 0.55, ease: [0.25, 0.8, 0.25, 1] }}
                     className="overflow-hidden"
                   >
-                    <div className="px-7 pb-8 md:px-9">
-                      <ul className="max-w-3xl list-disc space-y-2 pl-5 text-[14.5px] leading-relaxed opacity-90">
+                    <div className="px-5 pb-7 md:px-9 md:pb-8">
+                      <ul className="max-w-3xl list-disc space-y-2 pl-5 text-[13.5px] leading-relaxed opacity-90 sm:text-[14.5px]">
                         {job.points.map((p) => <li key={p.slice(0, 32)}>{p}</li>)}
                       </ul>
                       <div className="mt-5 flex flex-wrap gap-2">

@@ -681,9 +681,12 @@ def experience_html(experience: list) -> str:
     border:1.4px solid var(--sub); color:var(--fg); opacity:.85;
   }}
   @media (max-width:700px) {{
-    .hd {{ grid-template-columns:1fr 26px; padding:20px 18px; gap:14px; }}
-    .l {{ display:none; }}
-    .r {{ font-size:18px; }}
+    .hd {{ grid-template-columns:1fr 26px; padding:18px 18px; gap:4px 14px; }}
+    .l {{ display:block; grid-column:1; grid-row:1; }}
+    .l .tz {{ display:none; }}              /* hide teaser, keep the date line */
+    .meta {{ margin-bottom:0; font-size:10px; }}
+    .r {{ grid-column:1; grid-row:2; font-size:17px; }}
+    .chev {{ grid-column:2; grid-row:1 / span 2; align-self:center; }}
     .bd-in {{ padding:0 18px 22px; }}
     .bd li {{ font-size:13.5px; }}
   }}
@@ -727,8 +730,9 @@ pick({{top: 0, bottom: 600}});   // sensible default before first scroll
 
 
 def experience_height(experience: list) -> int:
-    # collapsed headers + room for one expanded body
-    return len(experience) * 122 + 470
+    # collapsed headers + room for one expanded body.
+    # extra buffer so wrapped headers on narrow / mobile screens are never clipped.
+    return len(experience) * 132 + 560
 
 
 # =============================================================================

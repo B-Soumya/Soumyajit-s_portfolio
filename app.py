@@ -563,32 +563,38 @@ st.markdown(
   .btn.ghost {{ color:{C1}; border:1.5px solid {C1}; }}
   .btn.ghost:hover {{ background:{C1}18; box-shadow:0 0 26px -6px {C1};
     transform:translateY(-4px); }}
-  /* animated social icon buttons */
-  .iconrow {{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:6px; }}
+  /* animated social icon buttons — transparent, single row */
+  .iconrow {{ display:flex; gap:22px; justify-content:center; flex-wrap:nowrap; margin-top:6px; }}
   .iconbtn {{
-    position:relative; width:56px; height:56px; border-radius:18px;
+    position:relative; width:48px; height:48px; border-radius:14px;
     display:flex; align-items:center; justify-content:center;
     color:{T['text']} !important; text-decoration:none !important;
-    border:1px solid {T['card_border']}; background:{T['card_bg']};
-    transition:transform .32s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s, color .3s;
+    border:none; background:transparent;
+    transition:transform .32s cubic-bezier(.2,.8,.2,1), color .3s;
   }}
   .iconbtn .ic {{ display:flex; animation:iconFloat 4s ease-in-out infinite; }}
   .iconbtn:nth-child(2) .ic {{ animation-delay:.5s; }}
   .iconbtn:nth-child(3) .ic {{ animation-delay:1s; }}
   .iconbtn:nth-child(4) .ic {{ animation-delay:1.5s; }}
   .iconbtn:nth-child(5) .ic {{ animation-delay:2s; }}
-  .iconbtn .ic svg {{ width:25px; height:25px; transition:transform .35s cubic-bezier(.2,.8,.3,1.3); }}
-  .iconbtn:hover {{ transform:translateY(-8px) scale(1.07);
-    color:var(--b) !important; border-color:var(--b); box-shadow:0 18px 40px -14px var(--b); }}
-  .iconbtn:hover .ic svg {{ transform:rotate(-8deg) scale(1.14); }}
+  .iconbtn .ic svg {{ width:27px; height:27px;
+    transition:transform .35s cubic-bezier(.2,.8,.3,1.3), filter .3s; }}
+  .iconbtn:hover {{ transform:translateY(-7px) scale(1.1); color:var(--b) !important; }}
+  .iconbtn:hover .ic svg {{ transform:rotate(-8deg) scale(1.12);
+    filter:drop-shadow(0 6px 14px var(--b)); }}
   .iconbtn .tip {{
-    position:absolute; bottom:-30px; left:50%; transform:translateX(-50%) translateY(4px);
+    position:absolute; bottom:-28px; left:50%; transform:translateX(-50%) translateY(4px);
     white-space:nowrap; font-size:11px; font-weight:700; letter-spacing:.03em;
     padding:4px 10px; border-radius:8px; background:{T['text']}; color:{T['bg']};
     opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
   }}
   .iconbtn:hover .tip {{ opacity:1; transform:translateX(-50%) translateY(0); }}
   @keyframes iconFloat {{ 0%,100%{{ transform:translateY(0); }} 50%{{ transform:translateY(-5px); }} }}
+  @media (max-width:560px) {{
+    .iconrow {{ gap:12px; }}
+    .iconbtn {{ width:44px; height:44px; }}
+    .iconbtn .ic svg {{ width:24px; height:24px; }}
+  }}
   .foot {{ color:{T['faint']}; font-size:12.5px; margin-top:40px; letter-spacing:.08em; }}
 </style>
 """,
@@ -712,7 +718,7 @@ st.markdown(
     'letter-spacing:.2em;margin:20px 0 12px;">▸ CLIENTS SERVED</div>',
     unsafe_allow_html=True,
 )
-embed(viz3d.clients_html(PROFILE["clients"]), 230)
+embed(viz3d.clients_html(PROFILE["clients"]), 350)
 
 # ================================================================== 4 · PROJECTS (3D tilt)
 section("03", "Impact", anchor="impact", kicker="Chapter 03 · Outcomes, quantified")
