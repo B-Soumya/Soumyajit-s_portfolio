@@ -342,6 +342,13 @@ PROFILE = {
             ("SSIS · ETL Pipelines", 84),
             ("Power BI · Tableau · Spotfire", 86),
         ],
+        "Delivery Leadership": [
+            ("Technical Project Management", 90),
+            ("AI-Powered Platform Design", 90),
+            ("AI Agent-Assisted Delivery (Claude · Antigravity · KIRO)", 88),
+            ("Vibe Coding / AI Pair Programming (Claude Code)", 90),
+            ("Zero-Cost POC Deployment (Vercel · Streamlit)", 92),
+        ],
     },
 
     # every skill below also orbits inside the 3D skill globe

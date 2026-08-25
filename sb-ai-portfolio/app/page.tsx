@@ -12,8 +12,10 @@ import Skills from "@/components/Skills";
 import Projects from "@/components/Projects";
 import AILab from "@/components/AILab";
 import Timeline from "@/components/Timeline";
+import Venture from "@/components/Venture";
 import Blog from "@/components/Blog";
 import Contact from "@/components/Contact";
+import Footer from "@/components/Footer";
 
 // chat loads lazily — it's below the fold of every interaction
 const AIChat = dynamic(() => import("@/components/AIChat"), { ssr: false });
@@ -39,9 +41,11 @@ export default function Home() {
         <Projects />
         <AILab />
         <Timeline />
+        <Venture />
         <Blog />
         <Marquee reverse />
         <Contact />
+        <Footer />
         <AIChat />
         <Cursor />
       </main>

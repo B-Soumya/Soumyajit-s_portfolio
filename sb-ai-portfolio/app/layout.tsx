@@ -24,6 +24,12 @@ export const metadata: Metadata = {
     "Pricing Optimization", "NLP", "Soumyajit Basak", "Kolkata",
   ],
   authors: [{ name: "Soumyajit Basak", url: SITE_URL }],
+  creator: "Soumyajit Basak",
+  publisher: "Soumyajit Basak",
+  applicationName: "Soumyajit Basak — AI Portfolio",
+  category: "technology",
+  alternates: { canonical: SITE_URL },
+  formatDetection: { email: false, telephone: false, address: false },
   openGraph: {
     type: "website",
     url: SITE_URL,
@@ -39,29 +45,59 @@ export const metadata: Metadata = {
     description: "RAG systems · Pricing optimization · LLM agents · Production AI",
     images: ["/og.png"],
   },
-  robots: { index: true, follow: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
 };
 
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Soumyajit Basak",
-  jobTitle: "Data Scientist & Generative AI Engineer",
-  url: SITE_URL,
-  email: "mailto:soumyajit.basak2014@gmail.com",
-  address: { "@type": "PostalAddress", addressLocality: "Kolkata", addressCountry: "IN" },
-  alumniOf: "International Institute for Population Sciences",
-  worksFor: { "@type": "Organization", name: "Aria Intelligent Solutions" },
-  sameAs: [
-    "https://www.linkedin.com/in/soumyajit-basak996/",
-    "https://github.com/B-Soumya",
-    "https://sites.google.com/view/basakstat",
-  ],
-  knowsAbout: [
-    "Data Science", "Generative AI", "Large Language Models", "RAG",
-    "Pricing Optimization", "NLP", "Machine Learning", "Statistics",
-  ],
-};
+const JSON_LD = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: "Soumyajit Basak",
+    jobTitle: "Data Scientist & Generative AI Engineer",
+    url: SITE_URL,
+    email: "mailto:soumyajit.basak2014@gmail.com",
+    address: { "@type": "PostalAddress", addressLocality: "Kolkata", addressCountry: "IN" },
+    alumniOf: "International Institute for Population Sciences",
+    worksFor: [
+      { "@type": "Organization", name: "Aria Intelligent Solutions" },
+      { "@type": "Organization", name: "DatabreaksAI", url: "https://www.databreaksai.co.in" },
+    ],
+    founder: {
+      "@type": "Organization",
+      name: "DatabreaksAI",
+      url: "https://www.databreaksai.co.in",
+      description: "Ed-tech venture making high-quality data-science education accessible to everyone.",
+    },
+    sameAs: [
+      "https://www.linkedin.com/in/soumyajit-basak996/",
+      "https://github.com/B-Soumya",
+      "https://sites.google.com/view/basakstat",
+      "https://www.databreaksai.co.in",
+    ],
+    knowsAbout: [
+      "Data Science", "Generative AI", "Large Language Models", "RAG",
+      "Pricing Optimization", "NLP", "Machine Learning", "Statistics",
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Soumyajit Basak — AI Portfolio",
+    url: SITE_URL,
+    author: { "@type": "Person", name: "Soumyajit Basak" },
+    inLanguage: "en",
+  },
+];
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

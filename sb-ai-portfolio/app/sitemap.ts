@@ -4,7 +4,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: "https://soumyajit-basak.vercel.app",
-      lastModified: new Date("2026-08-09"),
+      lastModified: new Date("2026-08-25"),
       changeFrequency: "monthly",
       priority: 1,
     },

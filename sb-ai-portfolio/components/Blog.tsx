@@ -6,7 +6,7 @@ import Section from "./Section";
 
 export default function Blog() {
   return (
-    <Section id="blog" num="06" kicker="Chapter 06 · Notes from the lab" title="Writing & Thinking">
+    <Section id="blog" num="07" kicker="Chapter 07 · Notes from the lab" title="Writing & Thinking">
       <div className="grid gap-6 md:grid-cols-3">
         {PROFILE.blog.map((post, i) => (
           <motion.article

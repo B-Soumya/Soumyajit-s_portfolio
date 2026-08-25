@@ -162,7 +162,7 @@ export default function Contact() {
       </motion.div>
     </div>
 
-    <Section id="contact" num="07" kicker="Chapter 07 · Open channel" title="Initiate Contact">
+    <Section id="contact" num="08" kicker="Chapter 08 · Open channel" title="Initiate Contact">
       <div className="grid gap-8 lg:grid-cols-2">
         <div>
           <h3 className="text-3xl font-bold leading-tight md:text-4xl">

@@ -4,14 +4,10 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 const LINKS = [
-  ["Home", "#top"],
   ["About", "#about"],
-  ["Skills", "#skills"],
-  ["Projects", "#projects"],
-  ["AI Lab", "#ailab"],
   ["Experience", "#experience"],
-  ["Blog", "#blog"],
-  ["Contact", "#contact"],
+  ["Projects", "#projects"],
+  ["Skills", "#skills"],
 ] as const;
 
 export default function Navbar() {

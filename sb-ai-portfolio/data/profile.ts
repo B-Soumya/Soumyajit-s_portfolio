@@ -284,6 +284,16 @@ export const PROFILE = {
         ["Power BI · Tableau · Spotfire", 86],
       ] as [string, number][],
     },
+    {
+      name: "Delivery Leadership",
+      skills: [
+        ["Technical Project Management", 90],
+        ["AI-Powered Platform Design", 90],
+        ["AI Agent-Assisted Delivery (Claude · Antigravity · KIRO)", 88],
+        ["Vibe Coding / AI Pair Programming (Claude Code)", 90],
+        ["Zero-Cost POC Deployment (Vercel · Streamlit)", 92],
+      ] as [string, number][],
+    },
   ],
 
   cloudSkills: [

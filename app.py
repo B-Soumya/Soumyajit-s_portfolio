@@ -2,7 +2,7 @@
 🌌 3D Animated Portfolio — Streamlit + Three.js
 Run:  streamlit run app.py
 Edit your details in profile_data.py (look for [EDIT] markers).
-Use the ☀ / 🌙 toggle (top-right) to switch light / dark themes.
+Use the ☀ Light / 🌙 Dark picker (top-right) to switch themes.
 """
 
 import importlib
@@ -53,26 +53,58 @@ st.set_page_config(
 )
 
 # ----------------------------------------------------------------- theme toggle
-# The chosen theme is stored in the URL (?theme=light / ?theme=dark), so a
-# refresh keeps your selection until you click the toggle again.
+# Persisted in the URL (?theme=light / ?theme=dark) AND mirrored to localStorage
+# so the choice survives refreshes. On a first visit (no saved preference) the
+# OS colour-scheme is detected client-side (see the script below).
 if "dark" not in st.session_state:
     st.session_state.dark = st.query_params.get("theme", "dark") != "light"
 
 
-def _persist_theme() -> None:
+def _flip_theme() -> None:
+    st.session_state.dark = not st.session_state.dark
     st.query_params["theme"] = "dark" if st.session_state.dark else "light"
 
 
-_, tcol = st.columns([8, 1.2])
+_, tcol = st.columns([9, 1])
 with tcol:
-    st.toggle(
-        "🌙 Dark",
-        key="dark",
-        on_change=_persist_theme,
-        help="Switch between dark and light themes — your choice survives refreshes.",
+    # circular icon button — sun in Light mode, moon in Dark mode; the tooltip
+    # names the action (what a click will switch TO).
+    st.button(
+        "🌙" if st.session_state.dark else "☀️",
+        key="theme_btn",
+        on_click=_flip_theme,
+        help="Switch to light mode" if st.session_state.dark else "Switch to dark mode",
     )
 
 T = THEMES["dark" if st.session_state.dark else "light"]
+
+# First-visit OS detection + localStorage mirroring (no-flash: only reloads once,
+# and only when there is no saved preference yet).
+import streamlit.components.v1 as _c
+_c.html(
+    """
+<script>
+(function () {
+  try {
+    var top = window.parent;
+    var url = new URL(top.location.href);
+    var cur = url.searchParams.get('theme');
+    if (!cur) {
+      var saved = null;
+      try { saved = top.localStorage.getItem('sb-theme'); } catch (e) {}
+      var pref = saved
+        || ((top.matchMedia && top.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark');
+      url.searchParams.set('theme', pref);
+      top.location.replace(url.toString());
+      return;
+    }
+    try { top.localStorage.setItem('sb-theme', cur); } catch (e) {}
+  } catch (e) {}
+})();
+</script>
+""",
+    height=0,
+)
 C1, C2, C3 = T["c1"], T["c2"], T["c3"]
 
 # ----------------------------------------------------------------------- global css
@@ -400,7 +432,7 @@ st.markdown(
     .contact h3 {{ font-size:26px; }}
     .btn {{ padding:11px 22px; font-size:13px; }}
     .pr {{ padding:20px 18px; }}
-    [data-testid="stCheckbox"] {{ top:12px; right:64px; }}
+    [data-testid="stButton"] {{ right:12px; }}
   }}
 
   /* accessibility: honour reduced-motion preferences */
@@ -411,13 +443,40 @@ st.markdown(
     }}
   }}
 
-  /* theme toggle lives in the nav, beside Contact */
-  [data-testid="stCheckbox"] {{
-    position:fixed; top:11px; right:max(20px, calc((100vw - 1200px)/2 + 12px));
-    z-index:1002; margin:0 !important;
+  /* circular sun/moon theme button — vertically centred on the nav row,
+     sitting just to the right of the Download CV button */
+  [data-testid="stButton"] {{
+    position:fixed; top:11px; right:max(16px, calc((100vw - 1200px)/2 + 22px));
+    z-index:1002; margin:0 !important; width:auto !important;
+    line-height:0 !important;
   }}
-  [data-testid="stWidgetLabel"] p {{ color:{T['muted']} !important; font-size:12px; }}
-  .nav-inner {{ padding-right:120px; }}
+  [data-testid="stButton"] button {{
+    width:38px !important; height:38px !important; min-height:38px !important;
+    padding:0 !important; border-radius:50% !important;
+    display:flex; align-items:center; justify-content:center;
+    border:1px solid {T['card_border']} !important;
+    background:{T['card_bg']} !important; color:{T['text']} !important;
+    box-shadow:0 4px 14px -8px {T['shadow_soft']};
+    transition:transform .28s cubic-bezier(.2,.8,.2,1),
+      background .35s ease, border-color .3s ease, box-shadow .3s ease;
+  }}
+  [data-testid="stButton"] button p {{ font-size:17px; line-height:1; margin:0; }}
+  [data-testid="stButton"] button:hover {{
+    transform:rotate(-18deg) scale(1.1);
+    border-color:{C1} !important;
+    box-shadow:0 8px 20px -8px {C1};
+  }}
+  [data-testid="stButton"] button:active {{ transform:scale(.92); }}
+  [data-testid="stButton"] button:focus,
+  [data-testid="stButton"] button:focus-visible {{
+    outline:none !important; box-shadow:0 0 0 3px {C1}44 !important;
+  }}
+  .nav-inner {{ padding-right:76px; }}
+
+  /* smooth fade when the palette changes between light and dark */
+  html, body, [data-testid="stAppViewContainer"], .stApp {{
+    transition:background-color .4s ease, color .4s ease;
+  }}
 
   ::-webkit-scrollbar {{ width:9px; }}
   ::-webkit-scrollbar-track {{ background:{T['bg']}; }}
@@ -618,12 +677,18 @@ def section(num: str, title: str, anchor: str = "", kicker: str = ""):
 
 
 # ================================================================== STICKY NAV
+# full section list — used by the footer sitemap
 _nav_items = [
     ("About", "about"), ("Experience", "experience"), ("Impact", "impact"),
-    ("Projects", "projects"), ("Beliefs", "beliefs"), ("Skills", "skills"),
-    ("Education", "education"), ("Contact", "contact"),
+    ("Venture", "venture"), ("Projects", "projects"), ("Beliefs", "beliefs"),
+    ("Skills", "skills"), ("Education", "education"), ("Contact", "contact"),
 ]
-_nav_links = "".join(f'<a href="#{a}" data-target="{a}">{label}</a>' for label, a in _nav_items)
+# trimmed top-nav — keep the header clean (footer still lists everything)
+_top_nav = [
+    ("About", "about"), ("Experience", "experience"),
+    ("Projects", "projects"), ("Skills", "skills"),
+]
+_nav_links = "".join(f'<a href="#{a}" data-target="{a}">{label}</a>' for label, a in _top_nav)
 st.markdown(
     f"""
 <div class="progress"></div>
@@ -723,6 +788,153 @@ embed(viz3d.clients_html(PROFILE["clients"]), 350)
 # ================================================================== 4 · PROJECTS (3D tilt)
 section("03", "Impact", anchor="impact", kicker="Chapter 03 · Outcomes, quantified")
 embed(viz3d.impact_html(PROFILE["impact"], T), viz3d.impact_height(PROFILE["impact"]))
+
+# ================================================================== VENTURE · DatabreaksAI
+section("V", "The Venture", anchor="venture", kicker="Chapter · Also building")
+
+_V_URL = "https://www.databreaksai.co.in/home"
+_V_PILLARS = [
+    ("Industry Curriculum", "Tech &amp; soft-skill tracks shaped around what employers actually hire for.",
+     '<path d="M3 9l9-4 9 4-9 4-9-4z"/><path d="M7 11.4V16c0 1.1 2.2 2 5 2s5-.9 5-2v-4.6"/><path d="M21 9v5"/>'),
+    ("Flexible Online Learning", "Live and self-paced — learn from anywhere, on your own schedule.",
+     '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="m11 8 3 2-3 2z"/>'),
+    ("Hands-on Capstones", "Ship real, portfolio-grade projects — not throwaway toy notebooks.",
+     '<path d="M9 8l-4 4 4 4"/><path d="M15 8l4 4-4 4"/><path d="M13 6l-2 12"/>'),
+    ("1:1 Mentorship", "Personalised guidance from working data-science practitioners.",
+     '<path d="M21 11.5a8 8 0 0 1-11.5 7.2L4 20l1.3-5.5A8 8 0 1 1 21 11.5z"/><path d="M9 11h.01M12.5 11h.01M16 11h.01"/>'),
+    ("Career Launch", "ATS-ready resumes, mock interviews and placement support to the finish line.",
+     '<path d="M5 15c-1.6 1.6-2 5-2 5s3.4-.4 5-2"/><path d="M9.5 12.5A11 11 0 0 1 18 3c1 4.5-1.2 8-4.5 10l-1 4-3.5-3.5z"/><circle cx="14.5" cy="8.5" r="1.3"/>'),
+    ("Community", "A peer network and alumni circle that keeps momentum going.",
+     '<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5"/><path d="M20.5 19a5.5 5.5 0 0 0-3.5-5.1"/>'),
+]
+_V_BADGES = ["ISO 9001:2015 Certified", "MSME · UDYAM-WB-10-0064705", "Kolkata · India"]
+
+_v_cards = "".join(
+    f'<div class="vcard"><div class="vic"><svg viewBox="0 0 24 24" fill="none" '
+    f'stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{svg}</svg></div>'
+    f'<div class="vh">{title}</div><div class="vd">{desc}</div></div>'
+    for title, desc, svg in _V_PILLARS
+)
+_v_chips = "".join(f'<span class="vchip">{b}</span>' for b in _V_BADGES)
+
+st.markdown(
+    f"""
+<style>
+  .venture {{ margin-top:6px; }}
+  /* centred intro — names the venture, no logo/avatar */
+  .vintro {{ text-align:center; max-width:760px; margin:0 auto; opacity:0; transform:translateY(24px);
+    transition:opacity .8s ease, transform .8s cubic-bezier(.2,.8,.25,1); }}
+  .venture.go .vintro {{ opacity:1; transform:none; }}
+  .vkick {{ font-family:monospace; font-size:11px; letter-spacing:.34em; text-transform:uppercase; color:{T['faint']}; }}
+  .vhead {{ font-family:Georgia, serif; font-weight:800; font-size:clamp(30px,4.8vw,52px);
+    line-height:1.06; margin:14px 0 12px; color:{T['text']}; }}
+  .vhead span {{ background:linear-gradient(92deg,{C1},{C2},{C3}); background-size:220% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent; animation:vGrad 8s linear infinite; }}
+  @keyframes vGrad {{ to {{ background-position:220% 0; }} }}
+  .vsub {{ color:{T['muted']}; font-size:15px; line-height:1.7; max-width:600px;
+    margin-left:auto !important; margin-right:auto !important; }}
+  /* venture card — single icon, enterprise copy, one CTA */
+  .vcard2 {{ position:relative; overflow:hidden; max-width:760px; margin:32px auto 0; text-align:center;
+    border:1px solid {T['card_border']}; border-radius:26px; background:{T['card_grad']};
+    padding:36px 32px; box-shadow:0 34px 90px -46px {T['shadow_soft']};
+    opacity:0; transform:translateY(26px);
+    transition:opacity .8s ease .1s, transform .8s cubic-bezier(.2,.8,.25,1) .1s; }}
+  .venture.go .vcard2 {{ opacity:1; transform:none; }}
+  .vcard2::before {{ content:''; position:absolute; inset:-45%; z-index:0; opacity:.42; filter:blur(64px);
+    background:radial-gradient(30% 30% at 30% 30%, {C1}66, transparent 60%),
+               radial-gradient(30% 30% at 70% 62%, {C2}66, transparent 60%),
+               radial-gradient(26% 26% at 55% 82%, {C3}55, transparent 60%);
+    animation:vSpin 40s linear infinite; }}
+  @keyframes vSpin {{ to {{ transform:rotate(360deg); }} }}
+  .vcard2 > * {{ position:relative; z-index:1; }}
+  .vrocket {{ width:64px; height:64px; border-radius:18px; margin:0 auto 22px; display:flex;
+    align-items:center; justify-content:center; color:{T['bg']};
+    background:linear-gradient(135deg,{C1},{C2}); box-shadow:0 16px 44px -16px {C2};
+    animation:vFloat 3.6s ease-in-out infinite; }}
+  @keyframes vFloat {{ 0%,100%{{ transform:translateY(0); }} 50%{{ transform:translateY(-6px); }} }}
+  .vrocket svg {{ width:30px; height:30px; }}
+  .vpara {{ color:{T['muted']}; line-height:1.75; font-size:15.5px; max-width:600px;
+    margin-left:auto !important; margin-right:auto !important; margin-bottom:24px;
+    text-align:justify; text-align-last:center; -webkit-hyphens:none; hyphens:none; }}
+  .vpara b {{ color:{T['text']}; }}
+  .vpara em {{ color:{C1}; font-style:normal; font-weight:600; }}
+  .vcta {{ display:inline-flex; align-items:center; gap:8px; text-decoration:none !important;
+    font-weight:700; font-size:14px; letter-spacing:.03em; color:{T['bg']} !important;
+    background:linear-gradient(90deg,{C1},{C2}); padding:13px 28px; border-radius:99px;
+    box-shadow:0 12px 40px -14px {C2}; transition:transform .25s, box-shadow .3s; }}
+  .vcta:hover {{ transform:translateY(-3px) scale(1.03); box-shadow:0 18px 48px -14px {C1};
+    color:{T['bg']} !important; }}
+  .vdeliver {{ text-align:center; font-family:monospace; font-size:11px; letter-spacing:.28em;
+    text-transform:uppercase; color:{T['faint']}; margin:42px 0 16px; }}
+  .vgrid {{ display:grid; gap:16px; grid-template-columns:repeat(3,1fr); margin-top:0; }}
+  .vcard {{ position:relative; overflow:hidden; border:1px solid {T['card_border']}; border-radius:18px;
+    background:{T['card_bg']}; padding:20px; opacity:0; transform:translateY(26px);
+    transition:transform .6s cubic-bezier(.2,.8,.25,1.05), opacity .6s ease, border-color .3s, box-shadow .3s; }}
+  .venture.go .vcard {{ opacity:1; transform:none; }}
+  .venture.go .vgrid .vcard:nth-child(1) {{ transition-delay:.06s; }}
+  .venture.go .vgrid .vcard:nth-child(2) {{ transition-delay:.14s; }}
+  .venture.go .vgrid .vcard:nth-child(3) {{ transition-delay:.22s; }}
+  .venture.go .vgrid .vcard:nth-child(4) {{ transition-delay:.30s; }}
+  .venture.go .vgrid .vcard:nth-child(5) {{ transition-delay:.38s; }}
+  .venture.go .vgrid .vcard:nth-child(6) {{ transition-delay:.46s; }}
+  .vcard:hover {{ transform:translateY(-6px) !important; border-color:{C1}77;
+    box-shadow:0 20px 44px -24px {T['shadow_soft']}; }}
+  .vic {{ width:44px; height:44px; border-radius:12px; display:flex; align-items:center;
+    justify-content:center; border:1px solid {T['card_border']}; color:{C1};
+    margin-bottom:12px; transition:transform .3s; }}
+  .vcard:hover .vic {{ transform:scale(1.1) rotate(-6deg); }}
+  .vh {{ font-weight:700; font-size:15px; color:{T['text']}; }}
+  .vd {{ margin-top:5px; font-size:13px; line-height:1.62; color:{T['muted']}; }}
+  .vbadges {{ display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; justify-content:center; }}
+  .vchip {{ border:1px solid {T['card_border']}; border-radius:99px; padding:6px 14px; font-family:monospace;
+    font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:{T['muted']}; }}
+  @media (max-width:820px) {{
+    .vcard2 {{ padding:28px 20px; }}
+    .vgrid {{ grid-template-columns:1fr; }}
+    .vhead {{ font-size:30px; }}
+  }}
+</style>
+<div class="venture">
+  <div class="vintro">
+    <div class="vkick">— Also building —</div>
+    <div class="vhead">My own venture — <span>DatabreaksAI</span></div>
+    <p class="vsub">An ed-tech venture on a mission to make elite, industry-grade data-science
+      education accessible to everyone — built on real projects, not theory.</p>
+  </div>
+  <div class="vcard2">
+    <div class="vrocket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+      stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.7 1.7-2 5.5-2 5.5s3.8-.3 5.5-2"/>
+      <path d="M9.5 12.5A12 12 0 0 1 19 2.5c1 5-1.3 8.7-4.7 11l-1 4.3-4.3-4.3z"/>
+      <circle cx="14.7" cy="8.3" r="1.4"/></svg></div>
+    <p class="vpara">Outside my full-time work, I founded and run <b>DatabreaksAI</b> — an
+      <em>ISO 9001:2015-certified</em> ed-tech company turning ambitious learners into
+      production-ready data scientists. We pair an industry-grade curriculum with hands-on
+      capstones, one-to-one mentorship and end-to-end career support — taking people from
+      first principles to hire-ready, cohort by cohort.</p>
+    <a class="vcta" href="{_V_URL}" target="_blank">Visit DatabreaksAI ↗</a>
+  </div>
+  <div class="vdeliver">What we deliver</div>
+  <div class="vgrid">{_v_cards}</div>
+  <div class="vbadges">{_v_chips}</div>
+</div>
+""",
+    unsafe_allow_html=True,
+)
+_components.html(
+    """
+<script>
+const doc = window.parent.document;
+const v = doc.querySelector('.venture');
+if (v) {
+  const io = new IntersectionObserver((es) => {
+    es.forEach(e => { if (e.isIntersecting) { v.classList.add('go'); io.disconnect(); } });
+  }, { threshold: 0.15 });
+  io.observe(v);
+}
+</script>
+""",
+    height=0,
+)
 
 # ================================================================== 4 · PROJECTS (3D tilt)
 section("04", "Featured Systems", anchor="projects", kicker="Chapter 04 · Things I've built")
@@ -852,36 +1064,105 @@ if (v) {
     height=0,
 )
 
-# ================================================================== 7 · CONTACT
-_ICON_SVG = {
-    "email": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>',
-    "linkedin": '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>',
-    "github": '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.02-2.05-3.34.73-4.05-1.61-4.05-1.61-.54-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.96 0-1.32.47-2.39 1.24-3.23-.13-.31-.54-1.53.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.18.77.84 1.23 1.91 1.23 3.23 0 4.63-2.8 5.65-5.48 5.95.43.37.81 1.1.81 2.22 0 1.61-.01 2.9-.01 3.29 0 .32.21.7.82.58C20.57 22.29 24 17.8 24 12.5 24 5.87 18.63.5 12 .5z"/></svg>',
-    "website": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.7 2.6 16.3 0 19M12 2.5c-2.6 2.7-2.6 16.3 0 19"/></svg>',
-    "databreaks": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9.5" cy="5" rx="6" ry="2.5"/><path d="M3.5 5v6c0 1.38 2.69 2.5 6 2.5"/><path d="M3.5 8c0 1.38 2.69 2.5 6 2.5"/><path d="M15.5 5v4.2"/><path d="M18.4 12.2l.85 2.35 2.35.85-2.35.85-.85 2.35-.85-2.35-2.35-.85 2.35-.85z"/></svg>',
-}
-# (key, clean label, brand accent) aligned with PROFILE["links"] order
-_ICON_META = [
-    ("email", "Email", C1),
-    ("linkedin", "LinkedIn", C2),
-    ("github", "GitHub", C3),
-    ("website", "Website", C1),
-    ("databreaks", "DatabreaksAI", C2),
+# ================================================================== SITE FOOTER
+# (The standalone "Let's Build Something Intelligent" contact block was removed —
+#  the site footer below now carries the contact affordances and the #contact anchor.)
+_F_SOCIAL = [
+    (f"mailto:{PROFILE.get('email','soumyajit.basak2014@gmail.com')}", "Email",
+     '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/>', True),
+    ("https://wa.me/917003178047", "WhatsApp",
+     '<path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11 11 0 0 0 3.4.55 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11 11 0 0 0 .55 3.4 1 1 0 0 1-.24 1z"/>', False),
+    ("https://www.linkedin.com/in/soumyajit-basak996/", "LinkedIn",
+     '<path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.07 2.07 0 1 1 0-4.14 2.07 2.07 0 0 1 0 4.14zM7.12 20.45H3.56V9h3.56v11.45z"/>', False),
+    ("https://github.com/B-Soumya", "GitHub",
+     '<path d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58 0-.29-.01-1.04-.02-2.05-3.34.73-4.05-1.61-4.05-1.61-.54-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.96 0-1.32.47-2.39 1.24-3.23-.13-.31-.54-1.53.11-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.18.77.84 1.23 1.91 1.23 3.23 0 4.63-2.8 5.65-5.48 5.95.43.37.81 1.1.81 2.22 0 1.61-.01 2.9-.01 3.29 0 .32.21.7.82.58C20.57 22.29 24 17.8 24 12.5 24 5.87 18.63.5 12 .5z"/>', False),
+    ("https://sites.google.com/view/basakstat", "Website",
+     '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5c2.6 2.7 2.6 16.3 0 19M12 2.5c-2.6 2.7-2.6 16.3 0 19"/>', False),
 ]
-_btns = "".join(
-    f'<a class="iconbtn" style="--b:{brand}" href="{url}"'
-    + (' target="_blank"' if not url.startswith("mailto:") else "")
-    + f' aria-label="{lbl}"><span class="ic">{_ICON_SVG[key]}</span>'
-    + f'<span class="tip">{lbl}</span></a>'
-    for (key, lbl, brand), (_, url, _style) in zip(_ICON_META, PROFILE["links"])
-)
+def _f_icon(href, label, svg, is_mail):
+    fill = "currentColor" if label in ("LinkedIn", "GitHub") else "none"
+    stroke = "none" if label in ("LinkedIn", "GitHub") else "currentColor"
+    tgt = "" if is_mail else ' target="_blank" rel="noopener"'
+    return (
+        f'<a href="{href}" aria-label="{label}"{tgt}>'
+        f'<svg viewBox="0 0 24 24" fill="{fill}" stroke="{stroke}" stroke-width="1.7" '
+        f'stroke-linecap="round" stroke-linejoin="round">{svg}</svg></a>'
+    )
+
+_f_socials = "".join(_f_icon(*s) for s in _F_SOCIAL)
+_f_col1 = _nav_items[:5]
+_f_col2 = _nav_items[5:] + [("Sitemap", "sitemap.xml")]
+def _f_links(items):
+    out = ""
+    for label, a in items:
+        if a.endswith(".xml"):
+            out += f'<a href="{a}" target="_blank" rel="noopener">{label}</a>'
+        else:
+            out += f'<a href="#{a}">{label}</a>'
+    return out
+
 st.markdown(
     f"""
-<span class="anchor" id="contact"></span><div class="contact">
-  <h3>Let's Build Something Intelligent</h3>
-  <p>{PROFILE['resume_note']}</p>
-  <div class="iconrow">{_btns}</div>
-  <div class="foot">© 2026 {PROFILE['name']} · Crafted with Streamlit + Three.js ✦</div>
+<style>
+  .sfoot {{ border-top:1px solid {T['card_border']}; margin-top:48px; padding-top:44px; }}
+  .sfoot-top {{ display:grid; grid-template-columns:1.5fr 1fr; gap:44px;
+    max-width:1160px; margin:0 auto; padding:0 4px; }}
+  .sfoot .brow {{ display:flex; align-items:center; gap:12px; }}
+  .sfoot .sbtile {{ width:42px; height:42px; border-radius:12px; display:flex; align-items:center;
+    justify-content:center; font-weight:800; letter-spacing:.02em; color:{T['bg']};
+    background:linear-gradient(135deg,{C1},{C2}); }}
+  .sfoot .sbname {{ font-family:Georgia, serif; font-size:20px; color:{T['text']}; }}
+  .sfoot .sbname b {{ color:{C1}; font-weight:600; }}
+  .sfoot .ftag {{ color:{T['muted']}; font-size:13.5px; line-height:1.7; max-width:400px; margin:16px 0 0; }}
+  .sfoot .fsoc {{ display:flex; gap:22px; margin:20px 0 18px; }}
+  .sfoot .fsoc a {{ display:flex; color:{T['muted']} !important; text-decoration:none !important;
+    background:none; border:none;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1), color .3s, filter .3s; }}
+  .sfoot .fsoc a:hover {{ transform:translateY(-4px) scale(1.26);
+    color:{C1} !important; filter:drop-shadow(0 6px 12px {C1}88); }}
+  .sfoot .fsoc a svg {{ width:22px; height:22px; animation:fFloat 3.6s ease-in-out infinite; }}
+  .sfoot .fsoc a:nth-child(2) svg {{ animation-delay:.4s; }}
+  .sfoot .fsoc a:nth-child(3) svg {{ animation-delay:.8s; }}
+  .sfoot .fsoc a:nth-child(4) svg {{ animation-delay:1.2s; }}
+  .sfoot .fsoc a:nth-child(5) svg {{ animation-delay:1.6s; }}
+  @keyframes fFloat {{ 0%,100%{{ transform:translateY(0); }} 50%{{ transform:translateY(-3.5px); }} }}
+  .sfoot .fcv {{ display:inline-flex; align-items:center; gap:8px; color:{C1} !important;
+    text-decoration:none !important; font-weight:700; font-size:14px; }}
+  .sfoot .fcv:hover {{ color:{C2} !important; }}
+  .sfoot .fh {{ font-family:monospace; font-size:11px; letter-spacing:.3em; text-transform:uppercase;
+    color:{T['faint']}; margin-bottom:18px; }}
+  .sfoot .fcols {{ display:grid; grid-template-columns:1fr 1fr; gap:0 44px; }}
+  .sfoot .fcols a {{ display:block; color:{T['muted']} !important; text-decoration:none !important;
+    font-size:14px; margin-bottom:13px; transition:color .2s, transform .2s; }}
+  .sfoot .fcols a:hover {{ color:{C1} !important; transform:translateX(3px); }}
+  .sfoot-bar {{ border-top:1px solid {T['card_border']}; margin:36px auto 0; max-width:1160px;
+    padding:18px 4px 6px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    color:{T['faint']}; font-size:12px; }}
+  .sfoot-bar .rt {{ font-family:monospace; letter-spacing:.06em; }}
+  @media (max-width:820px) {{
+    .sfoot-top {{ grid-template-columns:1fr; gap:30px; }}
+    .sfoot-bar {{ flex-direction:column; }}
+  }}
+</style>
+<span class="anchor" id="contact"></span><div class="sfoot">
+  <div class="sfoot-top">
+    <div>
+      <div class="brow"><span class="sbtile">SB</span>
+        <span class="sbname">Soumyajit <b>Basak</b></span></div>
+      <p class="ftag">Data Scientist &amp; Generative-AI Engineer · RAG &amp; AI-agent systems ·
+        Founder, DatabreaksAI · Kolkata, India</p>
+      <div class="fsoc">{_f_socials}</div>
+      <a class="fcv" href="{_CV_HREF}" download="Soumyajit_Basak_Resume.pdf" target="_blank">⬇ Download CV</a>
+    </div>
+    <div>
+      <div class="fh">Site</div>
+      <div class="fcols">{_f_links(_f_col1)}{_f_links(_f_col2)}</div>
+    </div>
+  </div>
+  <div class="sfoot-bar">
+    <span>© 2026 Soumyajit Basak. All rights reserved.</span>
+    <span class="rt">Built with Streamlit + Three.js</span>
+  </div>
 </div>
 """,
     unsafe_allow_html=True,
